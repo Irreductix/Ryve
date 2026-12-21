@@ -1,0 +1,339 @@
+# Journal des versions
+
+## 0.8.0
+
+Registris devient Ryve, et ne s'occupe plus seulement des accès : pannes,
+travaux, matériel et maintenance entrent au même endroit. Les numéros 0.6 et 0.7
+n'ont pas été publiés.
+
+### Mettre à jour
+
+- Une installation existante se met à jour sur place, sans rien déplacer ni
+  reconfigurer : voir « Passer de Registris à Ryve » dans docs/INSTALLATION.md.
+  Avec Docker, garder son fichier Compose et changer seulement l'image. `/sante`
+  répond `"application": "ryve"`.
+- Tout le monde se reconnecte une fois. Une session se ferme désormais après
+  quinze minutes sans un geste pour un agent, deux heures pour une équipe, un
+  référent ou un administrateur, et huit heures dans tous les cas. Une minute
+  avant, la page prévient. Nouveaux réglages, `SESSION_INACTIVITE` et
+  `SESSION_INACTIVITE_EQUIPES`.
+- Ce qui n'est pas configuré n'apparaît pas : sans domaine de panne ni type de
+  matériel déclarés, l'écran reste celui des accès.
+
+### Demander
+
+- L'agent dit ce qui se passe avec ses mots, ou choisit entre « Quelque chose ne
+  marche pas » et « J'ai besoin de quelque chose ». La demande part chez la bonne
+  équipe. Si ses mots contredisent son choix, une seule question est posée, et
+  rien n'est à retaper.
+- L'endroit est demandé à chaque fois : bâtiment, étage, porte, et qui demander
+  sur place si l'agent est parti. Le plan des locaux s'importe d'un tableur, ou se
+  construit à partir de ce que les agents écrivent.
+- Le poste de l'agent est reconnu tout seul : nom et adresse IP dans la demande,
+  par le DNS interne, un raccourci du bureau ou l'inventaire.
+- Avant d'envoyer, la page rappelle au nom de qui part la demande : la session
+  d'un collègue est peut-être restée ouverte.
+- Accès et matériel se demandent dans la même saisie. Formulaire allégé : rien à
+  remplir sur soi-même, options rares repliées.
+- L'accueil montre l'avancement des demandes, le matériel détenu et les accès
+  ouverts. Une demande réglée se rouvre pendant trente jours, avec son histoire.
+
+### Traiter
+
+- Une seule file « À traiter » pour les accès, le matériel, les retours et les
+  pannes. Chaque dossier commence par la décision à prendre ; sur téléphone, la
+  file et le dossier sont deux écrans. Les dangers passent devant.
+- Équipes et domaines se règlent dans « Administration, Pannes et travaux ».
+  Chaque équipe ne voit que ses demandes.
+- Matériel : fiche avec le détenteur, les précédents et ce qu'il remplace,
+  retours à récupérer après un départ ou un prêt échu, export en tableur. Nouveau
+  rôle, gestionnaire du matériel, associé au groupe `LDAP_GROUPE_MATERIEL`.
+- Une panne peut lancer le remplacement de l'appareil et se ferme avec lui.
+  Signaler un départ demande aussi le retour du matériel.
+- Inventaire des postes à distance, par un script PowerShell sans installation :
+  modèle, numéro de série, mémoire, disques, écrans, adresses. Il ne relève ni
+  l'utilisateur ni ses logiciels. Voir docs/POSTES.md. Nouveau réglage,
+  `POSTE_DNS`.
+
+### Entretenir
+
+- Le biomédical, les services techniques et l'informatique tiennent leur parc
+  dans Ryve. Chaque appareil a sa fiche, avec sa place, qui appeler et la date du
+  prochain entretien.
+- Entretiens et contrôles périodiques : prévus une fois pour tout un type, les
+  dates se calculent seules. Une tournée se coche d'un coup, avec un seul compte
+  rendu, au bureau ou sur un téléphone.
+- Registre de maintenance par équipement, qui ne se modifie ni ne s'efface. Une
+  panne réglée s'y écrit toute seule. Les rapports y sont joints et empreintés.
+- Contrats, avec leur date limite de préavis, et pièces détachées, avec leur
+  seuil d'alerte. Une pièce se sort du stock depuis la demande.
+- Étiquettes à code QR pour les équipements, le matériel et les portes, sur
+  planche A4, sur rouleau ou aux mesures de son choix. Un agent qui scanne arrive
+  sur une panne déjà remplie, un technicien sur la fiche de l'appareil.
+- Chaque équipe reçoit au plus un courriel par semaine : retards, contrats à
+  décider, pièces à commander. Rien quand tout va bien.
+
+### Reprendre un autre outil
+
+- Parc, historique, contrats et pièces, depuis un classeur Excel (.xlsx) ou un
+  CSV, quel que soit l'outil d'origine. Le fichier s'envoie une fois, Ryve montre
+  ce qu'il a compris, on corrige les colonnes au besoin, et rien ne s'écrit avant
+  l'accord. Les colonnes choisies sont retenues pour le fichier suivant.
+- Un gros import ne bloque plus personne : la vérification se fait à côté, sur
+  une copie, et l'écriture par petits lots. On suit l'avancement, on peut quitter
+  la page. Interrompu, il se relance sans rien doubler.
+- Contrats et pièces s'exportent dans un format qui se réimporte.
+
+### Mesurer
+
+- Indicateurs des pannes et des travaux : prise en charge, réparation, réouvertures,
+  selon la gravité et le domaine, appareils et lieux qui reviennent.
+- Indicateurs de l'entretien : part des entretiens faits à la date prévue, retards
+  compris, coût et temps par type d'équipement.
+- Chaque équipe lit les siens, l'administrateur et le contrôleur ceux de toutes.
+  Export en CSV. Les délais des accès restent à leur place.
+
+### Et aussi
+
+- Nouveau logo et nouvelle allure : en-tête noir, pages crème, textes plus
+  grands, boutons en relief. La couleur de l'établissement sert aux boutons
+  principaux, aux liens et au logo, jamais à un statut.
+- Menu plus court : registre, agents, revue et départs sont réunis sous « Accès ».
+- La mise en route s'adapte : un hôpital qui n'ouvre que la maintenance n'est plus
+  invité à remplir le catalogue des accès.
+- API : `/equipements` et `/entretiens` en lecture, et un jeton réservé au dépôt
+  de l'inventaire, qui ne lit rien.
+- Un lien suivi sans être connecté mène à la bonne page après la connexion.
+- Purge : une demande close depuis plus longtemps que la durée de conservation
+  perd son texte, le téléphone, le nom du poste et l'adresse.
+- Une commande lancée pendant que le serveur tourne attend son tour pour écrire,
+  et ne peut plus rompre la chaîne du journal.
+- Corrigé : la fiche d'un accès proposait à l'agent un lien vers une page qui
+  lui est refusée.
+
+## 0.5.2
+
+Version de sécurité : seules les dépendances changent, le code de Registris
+est celui de la 0.5.1.
+
+- body-parser 2.4.0 : déni de service par des octets ajoutés après un corps
+  de requête compressé (GHSA-27r3-jxmh-p828).
+- multer 2.5.0 : déni de service par un filtre de fichier encore en attente
+  après la fin de la requête (GHSA-q7qp-rjg7-q26m). multer reçoit les pièces
+  jointes aux habilitations.
+- nodemailer 10.6.1 : plusieurs défauts de lecture des adresses, qui pouvaient
+  faire partir un message vers un destinataire que l'en-tête ne nomme pas
+  (GHSA-8c8m-p3m8-cjg8, GHSA-m943-m63m-w62w, GHSA-85x2-q946-cp5h,
+  GHSA-g73g-hqqh-jr95), et un déni de service avant authentification SMTP
+  (GHSA-4ffr-jq9g-5ffx).
+- qs 6.17.1 : déni de service dans `qs.stringify` (GHSA-6pq8-jhm2-2vcw).
+- Reste signalé, de gravité modérée : minimatch, amené par archiver
+  (GHSA-g3hv-75wg-m249). Registris crée ses archives fichier par fichier et
+  n'appelle jamais la recherche par motif qui utilise minimatch ; la
+  correction demande une version d'archiver qui n'existe pas encore.
+
+## 0.5.1
+
+- Sécurité : proxy-addr 2.0.8, qui corrige l'avis GHSA-jqcg-44mw-7w3h
+  (usurpation d'adresse IP via un sous-réseau de confiance IPv4 écrit en
+  IPv6). La 0.5.0 embarquait proxy-addr 2.0.7. Registris règle le proxy de
+  confiance par nombre de sauts, pas par sous-réseau ; la mise à jour reste
+  recommandée.
+- Sécurité, Windows : le dossier des données, `C:\ProgramData\Registris`,
+  n'hérite plus des droits de ProgramData, qui le rendaient lisible par tout
+  utilisateur du serveur. Seuls le système, les administrateurs, le compte du
+  service et le compte qui installe y ont accès. La mise à jour applique la
+  correction aux installations existantes.
+- Publication : la release exécute `npm audit` sur les dépendances de
+  production et s'arrête au niveau « high » ; l'image Docker n'est construite
+  qu'après l'archive.
+- Node.js 22.13 minimum, contrôlé par les installateurs et testé en
+  intégration continue : c'est la première version où `node:sqlite` marche
+  sans option.
+- Installateur Windows : le message d'accueil rappelle qu'il reste à
+  planifier la sauvegarde, l'ancrage et la purge.
+- Documentation : chaque affirmation relue contre le code (TLS porté par
+  l'application, secret de session, tâches planifiées, purge, dépendances,
+  prérequis, accès à internet avec Docker, accessibilité, commandes).
+- Documentation : page « Questions d'un RSSI » (`docs/RSSI.md`), les réponses
+  tirées du code aux questions d'une DSI avant d'installer, y compris ce qui
+  n'est pas couvert.
+- Contact : adresse <contact@irreductix.fr> dans SECURITY.md, le README, le
+  guide de contribution et le site ; modèles de tickets (essai dans un
+  établissement, bug, question) avec lien vers le signalement privé de faille.
+- Registris est désormais publié par le collectif Irréductix (irreductix.fr) :
+  dépôt déplacé vers github.com/Irreductix/Registris (les adresses github.com
+  redirigent ; l'ancienne adresse du site, quentincazier.github.io/Registris, ne
+  répond plus), site de présentation sur registris.irreductix.fr. L'image
+  Docker est publiée sous ghcr.io/irreductix/registris à partir de cette
+  version ; les versions 0.3.0 à 0.5.0 restent sous
+  ghcr.io/quentincazier/registris.
+
+## 0.5.0
+
+- Reprise de l'existant : depuis un rapprochement, le référent régularise d'un
+  coup tous les comptes non déclarés. Chacun entre au registre comme accès
+  ouvert, sans pièce, avec la référence de l'extraction ; la première revue
+  périodique les confirme ensuite. Profil par défaut demandé quand l'extraction
+  n'en donne pas ; un agent inconnu sans nom reste à traiter un par un.
+- Les comptes régularisés après rapprochement n'entrent plus dans les
+  indicateurs de délai ni dans les volumes mensuels : ils n'ont jamais été
+  demandés.
+- Correction : la régularisation d'un compte sur une application exigeant
+  l'accord du cadre échouait, la demande restant en attente d'un accord sans
+  objet pour un accès déjà ouvert.
+
+## 0.4.0
+
+- Installateur Windows : l'assistant règle toute la configuration, sans fichier
+  à modifier ensuite : Active Directory (serveur, compte de service, groupes des
+  rôles, groupes imbriqués, certificat de l'autorité), courriels, délai de
+  relance, durée de conservation, adresse de l'application, en plus de
+  l'établissement, du compte administrateur et du HTTPS. Il reprend au besoin un
+  fichier `registris.env` ou `.env` existant, et permet de modifier la
+  configuration lors d'une mise à jour, pages préremplies.
+- Installation silencieuse depuis un fichier de configuration complet
+  (`/Config=`), aussi pour modifier une installation existante.
+- Contrôle de la configuration en fin d'installation, par
+  `registris verifier-config` et dans la nouvelle page « Administration,
+  Configuration » : compte de service et groupes de l'annuaire, relais de
+  messagerie, certificat HTTPS, dossiers de données.
+- Mode sans HTTPS derrière un reverse-proxy : cookie sécurisé et confiance dans
+  le proxy réglés d'office.
+- Release : la nomenclature logicielle se calcule depuis le fichier de
+  verrouillage, ce qui répare la publication de la 0.4.0.
+- Accès temporaires : une date de fin sur la demande ; à l'échéance, la
+  fermeture est demandée d'elle-même au référent. Onglet « Temporaires » au
+  registre, alerte sept jours avant sur le tableau de bord, date modifiable et
+  tracée dans la fiche.
+- Départs détectés : les comptes désactivés dans l'Active Directory, chaque
+  jour, et un fichier RH des sorties ou des présents, à la demande. Chaque
+  détection attend qu'un référent la confirme, ce qui demande la fermeture de
+  tous les accès de l'agent, ou l'écarte avec un motif. Un fichier des présents
+  qui ferait sortir plus de la moitié des agents est refusé.
+- Accord du cadre, en option par application : le responsable de l'UF donne son
+  accord avant que le référent ne puisse valider. Page « Accords à donner »,
+  accord d'office quand le cadre dépose lui-même la demande, accord obtenu par
+  courriel enregistrable par le référent. Cadres désignés par UF, à l'écran ou
+  par import.
+- Suppléance : un référent absent confie son périmètre à un autre pour une
+  période ; le suppléant voit les demandes sans se reconnecter, et les relances
+  lui parviennent.
+- API en lecture (`/api/v1`) : file, registre paginé, accès d'un agent,
+  catalogue. Un jeton par outil, révocable, dont seule l'empreinte est gardée.
+  Voir docs/API.md.
+- Conservation : `registris purger` efface l'identité des agents partis et
+  supprime leurs pièces au-delà de `CONSERVATION_ANNEES` ; docs/RGPD.md fournit
+  la fiche du registre des traitements.
+- Entretien horaire assuré par le serveur (`ENTRETIEN_AUTO`), aussi disponible
+  par `registris entretien`.
+- Installateur Windows prêt à être signé par SignPath Foundation dès que le
+  secret est configuré.
+- Dépendances : Express 5, Nodemailer 10, Archiver 8, ldapts 9.2.
+- Qualité : ESLint et vérification des types (TypeScript sur le JavaScript) en
+  intégration continue, `npm run verifier` en local.
+- Nouvelle demande : les onglets de catégories ne rechargent plus la page. Une
+  sélection faite dans un onglet est conservée quand on passe à un autre, ce qui
+  permet de demander par exemple GAM et DPI en une seule demande groupée. Chaque
+  onglet affiche le nombre d'applications cochées, et la barre du bas les nomme.
+- Nouvelle demande : la carte entière d'une application se coche, un seul
+  bouton « Continuer » mène au formulaire, une recherche retrouve une
+  application par son nom dans toutes les catégories.
+- Profil demandé : l'agent le choisit dans une liste (profils déclarés par
+  l'administrateur, puis ceux déjà accordés), ou répond « Je ne sais pas ». Le
+  référent le précise alors avant de valider ; la modification est tracée.
+- Services : les unités fonctionnelles se cochent dans une liste filtrable, et
+  celles de la dernière demande de l'agent sont cochées d'office.
+- La pièce justificative est repliée dans le formulaire de l'agent.
+- « Mes demandes » et l'accueil de l'agent disent où en est chaque demande
+  (« En attente de validation par le référent Paie ») et affichent le motif
+  d'un refus. L'accueil de l'agent montre ses dernières demandes.
+- « À traiter » : une fermeture demandée propose « Fermer l'accès » au lieu
+  d'« Exécuter ».
+- Les historiques, l'activité récente et le journal d'audit nomment les
+  personnes au lieu d'afficher leur identifiant. Les dates sont au format
+  jour/mois/année.
+- Le vocabulaire d'audit (écritures scellées, coffre, empreintes) quitte les
+  écrans des agents et des référents ; il reste dans « Preuves et audit ».
+- Signaler un départ, demander pour un collègue : l'agent se retrouve en tapant
+  son nom.
+- Administration : une liste « Mise en route » guide les premiers réglages ;
+  « Supprimer » quitte la liste des applications pour la fiche de chacune ;
+  « Importer un tableur » déclare en une fois les applications, leurs
+  catégories, référents et profils, ainsi que les unités fonctionnelles.
+- Menu lisible sur téléphone, chiffres des phrases dans la police du texte.
+- Page « Aide » : une fiche imprimable par rôle.
+- Page de connexion : le formulaire n'est plus écrasé sur les écrans de plus de
+  900 px (son cadre réutilisait la classe `.boite` de « À traiter »).
+- L'attribut `hidden` masque désormais toujours l'élément, même quand sa classe
+  impose un `display` (barre « Demander ces accès », saisie du bénéficiaire).
+
+## 0.3.1
+
+- Installateur Windows complet : un assistant (`registris-x.y.z-installateur.exe`)
+  qui embarque Node.js et le service, demande le nom de l'établissement, le
+  port, le compte administrateur et le certificat, puis installe et démarre le
+  service. Désinstallation depuis « Programmes et fonctionnalités ». Mise à jour
+  en relançant l'installateur. Node.js est aussi livré dans l'archive Windows
+  portable : plus aucun prérequis sur le serveur.
+- Chaque installateur est construit et essayé en intégration continue sur un
+  serveur Windows : installation silencieuse, service, HTTPS, compte, pare-feu,
+  mise à jour, désinstallation.
+
+## 0.3.0
+
+Refonte de l'interface et nouveaux modules de gouvernance des accès.
+
+- Interface : barre haute aux couleurs de l'établissement (`COULEUR_ACCENT`),
+  polices auto-hébergées, boîte de traitement à deux volets, registre trié,
+  filtré, paginé et exportable en CSV, fiche d'habilitation imprimable.
+- Demandes : demande multiple, prise en charge par un référent, refus motivé,
+  demande de fermeture d'un accès, signalement du départ d'un agent, relances
+  des demandes en attente (`registris relancer`).
+- Catalogue : bibliothèque de logiciels à cocher, catégories créées avec eux.
+- Revue périodique des accès : campagnes, décisions par référent, rapport CSV.
+- Rapprochement entre le registre et l'extraction des comptes d'une application.
+- Indicateurs de délai d'ouverture et de fermeture, volumes mensuels.
+- Sessions conservées en base SQLite : un redémarrage ne déconnecte personne.
+- Annuaire : identifiant de session canonique (casse ignorée), comptes de
+  l'annuaire mémorisés à la connexion (traitants, courriels, page
+  d'administration), compte local de secours accepté seulement quand l'annuaire
+  est injoignable, panne distinguée d'un mauvais mot de passe, groupes reconnus
+  par nom exact, groupes imbriqués en option (`LDAP_GROUPES_IMBRIQUES`), bind
+  direct sans compte de service (`LDAP_USER_DN`), certificat d'autorité
+  (`LDAP_CA_CERT`), délais (`LDAP_TIMEOUT_MS`), file de traitement limitée au
+  périmètre du référent, recherche d'un agent dans l'annuaire par matricule,
+  diagnostic `tester-ldap` avec les codes Active Directory traduits.
+- Sécurité : exports CSV protégés contre l'injection de formules, redirection
+  ouverte fermée, lecture du registre réservée aux rôles de suivi, jeton CSRF
+  exigé même pour un corps multipart adressé à une route sans téléversement,
+  téléchargement d'une pièce soumis aux mêmes droits que sa fiche.
+- Accessibilité : contrôles automatiques sur toutes les pages, contrastes
+  corrigés, légendes et portées des tableaux, documentation dédiée.
+- Site de présentation publié sur GitHub Pages depuis le dossier `site/`.
+- Installation : archive de release avec les dépendances, installateur Windows
+  (service WinSW, certificat auto-signé, compte administrateur, pare-feu),
+  script Linux (systemd durci, minuterie d'entretien quotidienne), image Docker
+  sur ghcr.io, configuration hors du dossier de l'application
+  (`REGISTRIS_CONFIG`), HTTPS direct (`TLS_CERT` et `TLS_KEY`, ou `TLS_PFX`),
+  secret de session généré au premier démarrage, sommes SHA-256 et nomenclature
+  CycloneDX attachées à la release.
+- Dépendances : multer 2.4.0, qui corrige douze avis de déni de service par
+  requêtes multipart malformées (la version 1.4.5-lts échappait à `npm audit`
+  à cause de son suffixe de préversion) ; tests dédiés aux corps multipart
+  tronqués, trop volumineux ou aux noms de champs hostiles.
+- Corrections : double BOM dans les exports CSV du registre et de la revue,
+  autres accès de l'agent listés par son identifiant et non par recherche
+  textuelle, création de compte en ligne de commande tracée et refusée en cas de
+  doublon, guillemets acceptés autour des valeurs du fichier `.env`.
+
+## 0.2.0
+
+- Ancrage de la chaîne d'audit hors de la base, sauvegarde et restauration avec
+  manifeste, anti-force-brute persistant, CSP avec nonce, diagnostic LDAP.
+
+## 0.1.0
+
+- Première version : registre des habilitations, coffre à preuves, journal
+  d'audit chaîné, dossier de preuves pour l'auditeur, authentification locale ou
+  Active Directory.

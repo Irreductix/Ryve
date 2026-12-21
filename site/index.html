@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0c0d0f">
+<title>Ryve : accès, matériel, pannes et maintenance pour l'hôpital public</title>
+<meta name="description" content="Ryve est un logiciel libre pour les établissements publics de santé : un seul endroit pour demander un accès ou du matériel, signaler une panne, suivre la maintenance des équipements, et garder la preuve de ce qui a été fait.">
+<meta property="og:title" content="Ryve : accès, matériel, pannes et maintenance au même endroit">
+<meta property="og:description" content="Logiciel libre pour les établissements publics de santé : l'agent dit ce qui se passe, la bonne équipe le reçoit, et la preuve reste.">
+<meta property="og:image" content="https://ryve.irreductix.fr/captures/banniere.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:Outfit;src:url("polices/outfit.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:Barlow;src:url("polices/barlow-regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url("polices/barlow-medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Barlow;src:url("polices/barlow-semibold.woff2") format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Atkinson Mono";src:url("polices/atkinson-hyperlegible-mono.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --titre:Outfit,"Century Gothic",Arial,sans-serif;
+  --sans:Barlow,Bahnschrift,Arial,sans-serif;
+  --mono:"Atkinson Mono",ui-monospace,Consolas,"Liberation Mono",monospace;
+  --noir:#0c0d0f;--graphite:#222327;--creme:#f5f0e1;--papier:#fcf9f1;--sable:#ebe5d3;
+  --encre:#222327;--encre-2:#44443f;--encre-3:#55554e;--filet:#d9d3c2;
+  --signal:#439be7;--chant:#12558f;--accent:#12558f;
+  --marge:max(clamp(16px,3.2vw,56px),calc((100vw - 1500px)/2));
+  --tirets:linear-gradient(90deg,var(--encre) 0 64px,transparent 64px 72px,var(--accent) 72px 104px,transparent 104px 112px,var(--encre) 112px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--creme);color:var(--encre);font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:.2em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:3px}
+.evitement{position:absolute;left:-9999px;top:0;z-index:20;background:var(--papier);padding:12px 16px}
+.evitement:focus{left:0}
+code,.mono{font-family:var(--mono);font-size:.9em}
+h1,h2,h3{font-family:var(--titre);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+
+.haut,.une,footer{background:var(--noir);color:var(--creme)}
+.haut .r1{display:flex;align-items:center;gap:14px 28px;min-height:76px;padding-inline:var(--marge)}
+.logo{display:flex;align-items:center;gap:16px;color:var(--creme);text-decoration:none}
+.logo img{width:auto;height:44px;display:block;margin-top:11px}
+.logo .et{font:400 14px var(--mono);letter-spacing:0;color:#b9b5a8;border-left:1.5px solid #f5f0e13d;padding-left:14px}
+.haut nav{margin-left:auto;display:flex;align-items:center;gap:4px 24px;flex-wrap:wrap}
+.haut nav a{color:var(--creme);font-weight:500;text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}
+.haut nav a:hover{border-bottom-color:var(--signal)}
+.haut :focus-visible,.une :focus-visible,footer :focus-visible{outline-color:var(--signal)}
+
+.une{padding:8px var(--marge) clamp(40px,4vw,64px)}
+.cadre{position:relative;padding:clamp(28px,3.6vw,60px) clamp(20px,3.4vw,56px)}
+.cadre::before{content:"";position:absolute;inset:0;border:3px solid var(--creme);border-radius:26px;pointer-events:none;--k:clamp(40px,4.4vw,72px);--m:linear-gradient(#000 0 0);
+  -webkit-mask:var(--m) 0 0/var(--k) var(--k) no-repeat,var(--m) 100% 0/var(--k) var(--k) no-repeat,var(--m) 0 100%/var(--k) var(--k) no-repeat,var(--m) 100% 100%/var(--k) var(--k) no-repeat;
+  mask:var(--m) 0 0/var(--k) var(--k) no-repeat,var(--m) 100% 0/var(--k) var(--k) no-repeat,var(--m) 0 100%/var(--k) var(--k) no-repeat,var(--m) 100% 100%/var(--k) var(--k) no-repeat}
+h1{font-size:clamp(34px,4.2vw,64px);line-height:1.1;letter-spacing:-.03em;margin:0 0 20px;max-width:24ch;text-wrap:balance}
+.cadre .grand{position:absolute;right:clamp(40px,6vw,120px);top:50%;width:clamp(260px,23vw,420px);height:auto;transform:translateY(-50%)}
+.plomb{font-size:clamp(17px,1.35vw,20px);margin:0 0 12px;max-width:68ch}
+.une .plomb{color:#dcd7c8}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin:28px 0 0}
+.btn{--t:#8f8a7b;display:inline-flex;align-items:center;font-weight:600;padding:10px 20px;min-height:48px;border-radius:9px;background:var(--creme);color:var(--noir);text-decoration:none;box-shadow:0 4px 0 var(--t);transition:transform .09s,box-shadow .09s}
+.btn:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--t)}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--t)}
+.btn-primary{--t:var(--chant);background:var(--signal)}
+.faits{max-width:900px;display:flex;flex-wrap:wrap;gap:8px 26px;margin:32px 0 0;padding:0;list-style:none;font:400 15px/1.5 var(--mono);color:#dcd7c8}
+.faits li::before{content:"";display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:10px;vertical-align:1px}
+
+main section:not(.une){padding:0 var(--marge);margin:56px 0}
+h2{font-size:clamp(26px,2.2vw,34px);margin:0 0 20px;padding-top:22px;background:var(--tirets) 0 0/100% 3px no-repeat}
+h3{font-size:20px;margin:0 0 6px}
+p{margin:0 0 12px}
+.bloc{background:var(--papier);border:1.5px solid var(--graphite);border-radius:12px;overflow:hidden}
+.bloc-tete{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1.5px solid var(--graphite)}
+.bloc-tete h3{margin:0}
+.bloc-tete .c{font:400 14px var(--mono);color:var(--encre-3)}
+figure{margin:0 0 24px}
+figure img{display:block;width:100%;height:auto;border-bottom:1.5px solid var(--graphite)}
+figcaption{padding:12px 18px;color:var(--encre-2);font-size:16px}
+.fonctions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 clamp(24px,3vw,56px)}
+.fonctions > div{padding:18px 0;border-top:1px solid var(--filet)}
+.fonctions p{margin:0;color:var(--encre-2)}
+.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.deux figure img{aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.table-defile{overflow-x:auto}
+.voie{display:flex;flex-direction:column}
+.voie .corps{padding:16px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.voie .corps p{margin:0;color:var(--encre-2)}
+.voie .lien{margin-top:auto;font-weight:600}
+table{width:100%;border-collapse:collapse}
+caption{position:absolute;left:-9999px}
+th{text-align:left;padding:12px 18px;vertical-align:top;border-bottom:1px solid var(--filet);white-space:nowrap}
+thead th{font:600 14px var(--mono);color:var(--encre-2);background:var(--sable)}
+tbody th{font:600 18px/1.45 var(--titre);width:1%}
+td{padding:12px 18px;border-bottom:1px solid var(--filet);vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:0}
+pre{margin:0;padding:16px 18px;background:var(--noir);color:var(--creme);border-radius:10px;font:15px/1.6 var(--mono);overflow-x:auto}
+pre .c{color:#b9b5a8}
+.suite{margin-top:24px;color:var(--encre-2)}
+.docs{list-style:none;margin:0;padding:0}
+.docs li{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4px 18px;padding:13px 18px;border-bottom:1px solid var(--filet)}
+.docs li:last-child{border-bottom:0}
+.docs li a{font-weight:600}
+.docs li span{color:var(--encre-2)}
+footer{padding:30px var(--marge);margin-top:64px}
+footer .in{display:flex;gap:18px 40px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:16px;color:#dcd7c8}
+footer .in > span{max-width:70ch}
+footer a{color:var(--creme)}
+footer .irx{display:block;height:36px;width:auto}
+@media (max-width:1280px){.cadre .grand{display:none}}
+@media (max-width:1100px){.trois{grid-template-columns:minmax(0,1fr)}.haut .r1{flex-wrap:wrap;padding-block:16px}.haut nav{margin-left:0}}
+@media (max-width:800px){.deux,.docs li{grid-template-columns:minmax(0,1fr)}main section:not(.une){margin:40px 0}tbody th,tbody td{display:block;width:auto;white-space:normal}tbody th{border-bottom:0;padding-bottom:0}.defile-ligne th,.defile-ligne td{display:table-cell}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="r1">
+    <a class="logo" href="#contenu"><img src="mot.svg" alt="Ryve" width="117" height="44"><span class="et">logiciel libre</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#dsi">Pour la DSI</a>
+      <a href="#installer">Installer</a>
+      <a href="#essayer">Essayer</a>
+      <a href="#documentation">Documentation</a>
+      <a href="https://irreductix.fr/">Le collectif Irréductix</a>
+      <a href="https://github.com/Irreductix/Ryve">Code source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="une" aria-labelledby="titre">
+    <div class="cadre">
+    <img class="grand" src="mot.svg" alt="" width="420" height="157">
+    <h1 id="titre">Un accès, un écran, une panne.<br>Un seul endroit pour le dire.</h1>
+    <p class="plomb">Dans un hôpital, un agent qui a besoin de quelque chose doit d'abord savoir à qui s'adresser. Avec Ryve, il écrit ce qui se passe avec ses mots. L'informatique, les services techniques ou le biomédical reçoivent ce qui les concerne, avec l'endroit, le poste et la personne à demander.</p>
+    <p class="plomb">Ce qui a été fait reste écrit : qui a obtenu quel accès, qui détient quel ordinateur, quand un appareil a été contrôlé, et la pièce qui le prouve.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/Irreductix/Ryve/releases/latest">Télécharger la dernière version</a>
+      <a class="btn" href="#installer">Installer sur un serveur</a>
+      <a class="btn" href="https://github.com/Irreductix/Ryve">Code source sur GitHub</a>
+      <a class="btn" href="https://github.com/Irreductix/Ryve/blob/main/docs/AUDIT.md">S'en servir pendant un audit</a>
+    </div>
+    <ul class="faits">
+      <li>Licence EUPL-1.2</li>
+      <li>Node.js et SQLite, aucun service externe</li>
+      <li>Active Directory ou comptes locaux</li>
+      <li>Windows Server, Linux ou Docker</li>
+      <li>Installateur sans accès à internet</li>
+    </ul>
+    </div>
+  </section>
+
+  <section aria-label="L'accueil d'un agent">
+    <figure class="bloc">
+      <img src="captures/agent.png" alt="Accueil d'un agent dans Ryve : une phrase à écrire, deux portes, Quelque chose ne marche pas et J'ai besoin de quelque chose, puis l'avancement de ses demandes" width="1440" height="960">
+      <figcaption>L'accueil d'un agent : une phrase à écrire ou deux portes, et l'avancement de ses demandes.</figcaption>
+    </figure>
+  </section>
+
+  <section id="fonctions" aria-labelledby="t-fonctions">
+    <h2 id="t-fonctions">Ce que fait l'outil</h2>
+    <div class="fonctions">
+      <div><h3>Dire ce qui se passe</h3><p>Quelques mots suffisent, sans catégorie à deviner. La demande part chez la bonne équipe, et l'agent est prévenu à chaque étape.</p></div>
+      <div><h3>Le poste et le lieu connus</h3><p>Le nom de l'ordinateur et son adresse arrivent avec la demande, l'endroit aussi : bâtiment, étage, porte, et qui demander sur place.</p></div>
+      <div><h3>Une file par équipe</h3><p>Informatique, services techniques, biomédical : chacun voit ses demandes, les dangers d'abord, et traite sans changer de page.</p></div>
+      <div><h3>Accès aux logiciels</h3><p>On coche les applications, pour soi ou un collègue. Le référent de l'application valide, avec l'accord du cadre si elle l'exige. Une date de fin suffit pour un remplaçant.</p></div>
+      <div><h3>Matériel suivi</h3><p>Demander un écran, signaler un ordinateur perdu ou volé, remettre et récupérer. Chaque fiche dit qui détient l'objet et ce qu'il remplace.</p></div>
+      <div><h3>Départs</h3><p>Un départ signalé, ou détecté par l'annuaire ou un fichier RH, demande la fermeture de chaque accès et le retour du matériel.</p></div>
+      <div><h3>Entretiens et contrôles</h3><p>Prévus une fois pour tout un type d'appareils, les dates se calculent seules. Une tournée se coche d'un coup, avec un seul compte rendu.</p></div>
+      <div><h3>Registre de maintenance</h3><p>Chaque appareil a le sien, qui ne se modifie ni ne s'efface. Une panne réglée s'y écrit toute seule, les rapports y sont joints.</p></div>
+      <div><h3>Contrats, pièces, étiquettes</h3><p>Date limite de préavis, seuil d'alerte des pièces, étiquettes à code QR pour les appareils et les portes. Un scan ouvre une panne déjà remplie.</p></div>
+      <div><h3>Reprise d'un autre outil</h3><p>Un export Excel ou CSV se dépose tel quel. On vérifie ce que Ryve a compris, puis l'import avance pendant que les autres travaillent.</p></div>
+      <div><h3>Indicateurs</h3><p>Délai de prise en charge et de réparation, appareils qui retombent en panne, entretiens tenus à la date prévue, coût par type.</p></div>
+      <div><h3>Coffre à preuves</h3><p>Courriels, captures, PDF. Chaque pièce est empreintée en SHA-256 au dépôt, et son intégrité se vérifie à tout moment.</p></div>
+      <div><h3>Journal chaîné et ancré</h3><p>Chaque écriture scelle la précédente, et la tête de chaîne se dépose hors de la base. Une retouche se voit.</p></div>
+      <div><h3>Revue et rapprochement</h3><p>Chaque référent confirme ou retire les accès de ses applications. Les comptes réels d'un logiciel se comparent au registre.</p></div>
+      <div><h3>Dossier d'audit</h3><p>On colle les matricules demandés, on obtient une archive : synthèse, tableau, empreintes et pièces classées par matricule.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-ecrans">
+    <h2 id="t-ecrans">Les écrans de travail</h2>
+    <figure class="bloc">
+      <img src="captures/traitement.png" alt="Une panne à traiter dans Ryve : la file à gauche, puis l'endroit, la personne à demander sur place, le poste et les gestes possibles" width="1440" height="960" loading="lazy">
+      <figcaption>Une panne à traiter : où aller, qui demander, sur quel poste, et le geste suivant.</figcaption>
+    </figure>
+    <div class="deux">
+      <figure class="bloc">
+        <img src="captures/panne.png" alt="Signaler une panne dans Ryve : l'ordinateur est reconnu, le lieu et le téléphone sont déjà remplis" width="1440" height="1000" loading="lazy">
+        <figcaption>Signaler une panne : presque tout est déjà rempli.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/demande.png" alt="Nouvelle demande dans Ryve : recherche d'application, cartes cochées et barre Continuer qui nomme les applications choisies" width="1440" height="900" loading="lazy">
+        <figcaption>Demander des accès et du matériel dans la même saisie.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/equipement.png" alt="Fiche d'un pousse-seringue dans Ryve : sa place, qui appeler, son prochain contrôle et son registre de maintenance" width="1440" height="1000" loading="lazy">
+        <figcaption>La fiche d'un appareil : sa place, qui appeler, son prochain contrôle, son registre.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/import.png" alt="Vérification d'un import dans Ryve : ce qui sera ajouté, ce qui est refusé et la colonne lue pour chaque information" width="1440" height="1000" loading="lazy">
+        <figcaption>Reprendre le parc d'un autre outil : rien ne s'écrit avant l'accord.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/indicateurs.png" alt="Indicateurs des pannes dans Ryve : demandes en cours, délais médians et délais selon la gravité" width="1440" height="1000" loading="lazy">
+        <figcaption>Les indicateurs des pannes : ce qui attend, et combien de temps.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/tenue.png" alt="Indicateurs de l'entretien dans Ryve : part des entretiens faits à la date prévue, retards et coût par type" width="1440" height="1000" loading="lazy">
+        <figcaption>Les indicateurs de l'entretien : ce qui a été tenu à la date prévue.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/accueil.png" alt="Tableau de bord de Ryve : file à traiter avec le bouton de l'action attendue, points de vigilance et activité récente" width="1440" height="1000" loading="lazy">
+        <figcaption>Le tableau de bord : le travail qui attend, avec le bon bouton sur chaque ligne.</figcaption>
+      </figure>
+      <figure class="bloc">
+        <img src="captures/revue.png" alt="Revue périodique dans Ryve : avancement par application et accès à confirmer ou à retirer" width="1440" height="1000" loading="lazy">
+        <figcaption>La revue périodique des accès : chaque référent confirme ou retire.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="dsi" aria-labelledby="t-dsi">
+    <h2 id="t-dsi">Pour la DSI</h2>
+    <div class="bloc">
+      <table>
+        <caption>Caractéristiques techniques de Ryve</caption>
+        <tbody>
+          <tr><th scope="row">Prérequis</th><td>Aucun sous Windows : l'installateur embarque Node.js. Sous Linux, Node.js 22.13 ou plus récent (24 LTS conseillé), <code>openssl</code> pour le certificat auto-signé par défaut et <code>curl</code> pour le contrôle final : SQLite est intégré, aucun compilateur, aucune base de données à installer. Les archives contiennent les dépendances : le serveur n'a besoin ni d'internet ni de <code>npm</code>. Ou Docker, dont l'hôte doit pouvoir tirer l'image depuis ghcr.io ou un registre interne.</td></tr>
+          <tr><th scope="row">Authentification</th><td>Active Directory par LDAPS, rôles déduits des groupes, groupes imbriqués en option, compte local de secours accepté seulement quand l'annuaire est injoignable. Ou comptes locaux.</td></tr>
+          <tr><th scope="row">Données</th><td>Un fichier SQLite et un dossier de pièces sur le disque local. Sauvegarde et restauration en une commande, avec manifeste d'empreintes. Aucune donnée patient.</td></tr>
+          <tr><th scope="row">Exposition</th><td>HTTPS direct avec un certificat PEM ou PFX de votre PKI (auto-signé à défaut), ou HTTP local derrière le reverse-proxy de l'établissement. Aucun appel sortant : polices, scripts et images sont servis par l'application.</td></tr>
+          <tr><th scope="row">Exploitation</th><td>Service Windows ou service systemd durci, configuration hors du dossier de l'application pour des mises à jour sans retouche, sonde <code>/sante</code> pour la supervision. Sauvegarde, ancrage et vérification planifiés d'office sous Linux ; sous Windows et avec Docker, ces tâches sont à planifier soi-même.</td></tr>
+          <tr><th scope="row">Livraison</th><td>Chaque release publie les archives, leurs sommes SHA-256, une nomenclature logicielle CycloneDX, l'image Docker et, depuis la 0.3.1, l'installateur Windows, construits et testés par l'intégration continue, installation Windows comprise.</td></tr>
+          <tr><th scope="row">Notifications</th><td>Relais SMTP interne, facultatif. Relances des demandes en attente par une tâche planifiée.</td></tr>
+          <tr><th scope="row">Sécurité</th><td>Politique de sécurité de contenu avec nonce, jeton anti-CSRF, sessions en base et fermées sans activité, blocage après cinq échecs, pièces validées par signature binaire, exports CSV neutralisés, journal chaîné.</td></tr>
+          <tr><th scope="row">Accessibilité</th><td>Contrôles automatiques sur chaque écran principal à chaque exécution des tests, documentation de ce qui est vérifié et de ce qui ne l'est pas, modèle de déclaration à compléter par l'établissement.</td></tr>
+          <tr><th scope="row">Licence</th><td>EUPL-1.2, compatible avec la politique logiciels libres de l'État. Sept dépendances, aucune native.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-limites">
+    <h2 id="t-limites">Ce que l'outil ne fait pas</h2>
+    <div>
+      <p>Il ne se connecte pas tout seul avec la session Windows, et c'est voulu. Dans un service, un poste reste souvent ouvert au nom d'un collègue : Ryve demande le mot de passe, rappelle au nom de qui part la demande, et se ferme après un quart d'heure sans un geste.</p>
+      <p>Il ne crée pas les comptes dans vos logiciels métier : il trace les décisions, l'exécution reste à la DSI. Il ne passe pas les commandes et ne prend pas la main sur les postes à distance.</p>
+      <p>Il ne dit pas à quelles règles un appareil est soumis : l'ingénieur biomédical ou le responsable technique le déclare, avec la fréquence.</p>
+      <p>Aucun établissement ne l'utilise encore en production à notre connaissance. Commencez par une équipe, à côté de l'outil actuel, et <a href="mailto:contact@irreductix.fr">dites-nous ce qui coince</a>.</p>
+    </div>
+  </section>
+
+  <section id="installer" aria-labelledby="t-installer">
+    <h2 id="t-installer">Installer sur un serveur</h2>
+    <p class="plomb">Tout part de la <a href="https://github.com/Irreductix/Ryve/releases/latest">dernière release</a> : un installateur Windows, une archive <code>.tar.gz</code> pour Linux et une image Docker, chacun avec l'application, ses dépendances et la documentation. Choisissez la voie qui correspond à votre serveur.</p>
+    <div class="trois">
+      <div class="bloc voie">
+        <div class="bloc-tete"><h3>Windows Server</h3><span class="c">installateur.exe</span></div>
+        <div class="corps">
+          <p>Rien à installer avant : l'assistant embarque Node.js, demande le nom de l'établissement, le port, le compte administrateur et le certificat, puis crée le service Windows et la règle de pare-feu.</p>
+          <pre>ryve-x.y.z-installateur.exe</pre>
+          <p>Relancé avec une nouvelle version, il met à jour sans toucher à la configuration ni aux données. Désinstallation depuis « Programmes et fonctionnalités ».</p>
+          <a class="lien" href="https://github.com/Irreductix/Ryve/blob/main/docs/INSTALLATION.md#windows-server">Guide Windows</a>
+        </div>
+      </div>
+      <div class="bloc voie">
+        <div class="bloc-tete"><h3>Linux avec systemd</h3><span class="c">installer.sh</span></div>
+        <div class="corps">
+          <p>Un service durci sous un utilisateur dédié, un certificat auto-signé ou le vôtre, et une minuterie qui sauvegarde, ancre, relance et vérifie chaque nuit.</p>
+          <pre>tar -xzf ryve-0.8.0.tar.gz
+cd ryve-0.8.0
+sudo installation/linux/installer.sh \
+  --etablissement "CH de Ville"</pre>
+          <a class="lien" href="https://github.com/Irreductix/Ryve/blob/main/docs/INSTALLATION.md#linux-avec-systemd">Guide Linux</a>
+        </div>
+      </div>
+      <div class="bloc voie">
+        <div class="bloc-tete"><h3>Docker ou Proxmox</h3><span class="c">docker compose</span></div>
+        <div class="corps">
+          <p>Une image sans privilège, les données dans un volume, une sonde de santé. Le fichier Compose fourni sert de point de départ.</p>
+          <pre>docker compose up -d
+docker compose exec ryve \
+  node src/cli.js utilisateur \
+  admin admin "Administrateur"</pre>
+          <a class="lien" href="https://github.com/Irreductix/Ryve/blob/main/installation/docker/docker-compose.yml">Fichier Compose</a>
+        </div>
+      </div>
+    </div>
+    <p class="suite">Chaque release fournit un fichier <code>SHA256SUMS</code> pour vérifier l'archive avant installation, et une nomenclature logicielle CycloneDX pour l'inventaire des dépendances. L'image est publiée sous <code>ghcr.io/irreductix/ryve</code> depuis la 0.8.0. Jusqu'à la 0.5.2, le logiciel s'appelait Registris ; une installation existante se met à jour sur place. Tout est détaillé dans le <a href="https://github.com/Irreductix/Ryve/blob/main/docs/INSTALLATION.md">guide d'installation</a>.</p>
+  </section>
+
+  <section id="essayer" aria-labelledby="t-essayer">
+    <h2 id="t-essayer">Essayer sur un poste</h2>
+    <p class="plomb">Pour découvrir l'outil avec des données fictives, le dépôt et Node.js suffisent.</p>
+    <div class="deux">
+      <div>
+        <pre><span class="c"># Node.js 22.13 ou plus récent (24 LTS conseillé)</span>
+git clone https://github.com/Irreductix/Ryve.git
+cd Ryve
+npm install
+npm run demo   <span class="c"># un hôpital fictif, avec un an d'historique</span>
+npm start      <span class="c"># http://127.0.0.1:3000</span></pre>
+      </div>
+      <div class="bloc table-defile">
+        <table class="defile-ligne">
+          <caption>Comptes de démonstration, mot de passe commun demo-ryve</caption>
+          <thead><tr><th scope="col">Identifiant</th><th scope="col">Rôle</th><th scope="col">Ce qu'il peut faire</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">agent</td><td>Agent d'un service</td><td>signaler une panne, demander un accès ou du matériel</td></tr>
+            <tr><td class="mono">technicien</td><td>Équipe informatique</td><td>traiter les pannes, avec le poste et son inventaire</td></tr>
+            <tr><td class="mono">biomedical</td><td>Équipe biomédicale</td><td>tenir le parc, les contrôles, les contrats et les pièces</td></tr>
+            <tr><td class="mono">electricien</td><td>Services techniques</td><td>traiter les pannes et les travaux du bâtiment</td></tr>
+            <tr><td class="mono">materiel</td><td>Gestionnaire du matériel</td><td>remettre, remplacer et récupérer</td></tr>
+            <tr><td class="mono">referent</td><td>Référent applicatif</td><td>valider, exécuter, fermer sur ses applications</td></tr>
+            <tr><td class="mono">controleur</td><td>Contrôleur</td><td>lire, vérifier, produire le dossier de preuves</td></tr>
+            <tr><td class="mono">admin</td><td>Administrateur</td><td>tout, y compris le catalogue et les comptes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="documentation" aria-labelledby="t-docs">
+    <h2 id="t-docs">Documentation</h2>
+    <div class="bloc">
+      <ul class="docs">
+        <li><a href="https://github.com/Irreductix/Ryve#readme">README</a><span>ce que fait l'outil, ce qu'il ne fait pas, architecture, sécurité.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/INSTALLATION.md">Installation</a><span>archive de release, installateur Windows, script Linux, Docker, mises à jour.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/DEPLOIEMENT.md">Déploiement</a><span>reverse-proxy HTTPS, Active Directory, certificat, compte de secours, SMTP, sauvegardes, tâches à planifier.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/AUDIT.md">Pendant un audit</a><span>ce que demandent les auditeurs, ce que fournit l'outil, comment préparer l'établissement.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/ACCESSIBILITE.md">Accessibilité</a><span>ce qui est vérifié, ce qui ne l'est pas, modèle de déclaration.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/SECURITY.md">Sécurité</a><span>mesures en place, choix assumés, revue de la version, signalement d'une faille.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/RSSI.md">Questions d'un RSSI</a><span>ce qui sort du réseau, où sont les secrets, que se passe-t-il si la base est volée, ce qui n'est pas couvert.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/releases">Releases</a><span>archives à télécharger, sommes SHA-256, nomenclature logicielle, notes de version.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/CHANGELOG.md">Journal des versions</a><span>ce qui change d'une version à l'autre.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/FONCTIONS.md">Fonctions</a><span>chaque écran et chaque règle, en détail.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/POSTES.md">Postes de travail</a><span>reconnaître le poste de l'agent, inventorier à distance.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/API.md">API en lecture</a><span>jetons, points d'accès, exemples pour GLPI et la supervision.</span></li>
+        <li><a href="https://github.com/Irreductix/Ryve/blob/main/docs/RGPD.md">Protection des données</a><span>fiche du registre des traitements, durées de conservation, purge.</span></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="in">
+    <span>Ryve, logiciel libre sous licence EUPL-1.2, publié par <a href="https://irreductix.fr">Irréductix</a>. Code, tickets et contributions sur <a href="https://github.com/Irreductix/Ryve">GitHub</a>. Contact : <a href="mailto:contact@irreductix.fr">contact@irreductix.fr</a>.</span>
+    <span>Polices Outfit, Barlow et Atkinson Hyperlegible Mono, licence SIL Open Font.</span><a href="https://irreductix.fr" title="Le collectif Irréductix"><img class="irx" src="irreductix.svg" alt="Irréductix" width="240" height="97"></a>
+  </div>
+</footer>
+</body>
+</html>

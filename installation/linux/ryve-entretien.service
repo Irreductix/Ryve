@@ -1,0 +1,20 @@
+[Unit]
+Description=Ryve, entretien quotidien : sauvegarde, ancrage, relances, vérification
+After=ryve.service
+
+[Service]
+Type=oneshot
+User=ryve
+Group=ryve
+WorkingDirectory=/opt/ryve
+Environment=NODE_ENV=production
+Environment=RYVE_CONFIG=/etc/ryve/ryve.env
+ExecStart=/usr/bin/env node /opt/ryve/src/cli.js sauvegarder
+ExecStart=/usr/bin/env node /opt/ryve/src/cli.js ancrer
+ExecStart=/usr/bin/env node /opt/ryve/src/cli.js relancer
+ExecStart=/usr/bin/env node /opt/ryve/src/cli.js verifier
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/ryve

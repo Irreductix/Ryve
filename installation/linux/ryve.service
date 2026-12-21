@@ -1,0 +1,22 @@
+[Unit]
+Description=Ryve, registre des habilitations
+After=network.target
+
+[Service]
+User=ryve
+Group=ryve
+WorkingDirectory=/opt/ryve
+Environment=NODE_ENV=production
+Environment=RYVE_CONFIG=/etc/ryve/ryve.env
+ExecStart=/usr/bin/env node /opt/ryve/src/cli.js servir
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/ryve
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
